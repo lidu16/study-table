@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Study Time Table</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #fffdf5, #fff8e1);
+        color: #a67c00;
+    }
+
+    header {
+        background-color: #ffde59;
+        color: #4a3b00;
+        padding: 15px;
+        text-align: center;
+        font-size: 1.6rem;
+        font-weight: bold;
+        letter-spacing: 1px;
+        box-shadow: 0 2px 5px rgba(200,150,0,0.4);
+    }
+
+    .controls {
+        text-align: center;
+        margin: 15px;
+    }
+
+    select {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid #a67c00;
+        background-color: #fff8d6;
+        color: #5a4200;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .navbar {
+        background-color: #fff4c4;
+        padding: 10px;
+        text-align: center;
+        color: #7a5c00;
+        font-size: 1.1rem;
+        font-weight: bold;
+        border-bottom: 2px solid #e0b400;
+    }
+
+    table {
+        width: 95%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        background-color: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+    }
+
+    th, td {
+        border: 1px solid #e0b400;
+        text-align: center;
+        padding: 10px;
+        color: #5a4200;
+        background-color: #fffef5;
+    }
+
+    th {
+        background-color: #ffe78a;
+        color: #4a3b00;
+    }
+
+    textarea {
+        width: 90%;
+        min-height: 40px;
+        padding: 8px;
+        background: #fffef7;
+        border: 1px solid #e0b400;
+        color: #5a4200;
+        text-align: center;
+        font-size: 1rem;
+        border-radius: 5px;
+        resize: vertical;
+    }
+
+    textarea:focus {
+        outline: none;
+        background-color: #fff3cc;
+    }
+
+    input[type="radio"] {
+        transform: scale(1.1);
+        margin: 5px;
+        accent-color: #ffcc00;
+    }
+
+    button {
+        display: block;
+        margin: 25px auto;
+        background-color: #ffde59;
+        border: none;
+        padding: 10px 25px;
+        color: #4a3b00;
+        font-weight: bold;
+        font-size: 1rem;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 4px 8px rgba(200,150,0,0.3);
+        transition: all 0.3s ease;
+    }
+
+    button:hover {
+        background-color: #ffe88a;
+        transform: scale(1.05);
+    }
+
+    footer {
+        text-align: center;
+        padding: 10px;
+        color: #7a5c00;
+        font-size: 0.9rem;
+    }
+
+    /* Popup Styling */
+    .popup {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: #fffdf5;
+        border: 2px solid #e0b400;
+        border-radius: 15px;
+        box-shadow: 0 0 15px rgba(255, 200, 0, 0.6);
+        width: 80%;
+        max-width: 500px;
+        padding: 20px;
+        z-index: 10;
+        text-align: left;
+        color: #5a4200;
+    }
+
+    .popup h3 {
+        text-align: center;
+        margin-bottom: 10px;
+        color: #a67c00;
+    }
+
+    .popup ul {
+        list-style: none;
+        padding-left: 10px;
+    }
+
+    .popup ul li {
+        margin: 5px 0;
+        color: #5a4200;
+    }
+
+    .popup button {
+        display: block;
+        margin: 15px auto 0;
+        background-color: #ffde59;
+        color: #5a4200;
+    }
+
+    .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 240, 150, 0.6);
+        z-index: 5;
+    }
+
+    .assessment {
+        text-align: center;
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-top: 15px;
+    }
+</style>
+</head>
+<body>
+
+<header>📘 Weekly Study Time Table</header>
+
+<div class="controls">
+    <label for="timeGap">⏰ Choose Time Gap: </label>
+    <select id="timeGap" onchange="generateTable()">
+        <option value="1">1 Hour</option>
+        <option value="2">2 Hours</option>
+        <option value="3" selected>3 Hours (Default)</option>
+        <option value="4">4 Hours</option>
+    </select>
+</div>
+
+<div class="navbar" id="report">Tasks Completed Today: 0</div>
+
+<table>
+    <thead>
+        <tr id="table-header">
+            <!-- Header added dynamically -->
+        </tr>
+    </thead>
+    <tbody id="timetable-body">
+        <!-- Rows added dynamically -->
+    </tbody>
+</table>
+
+<button onclick="showReport()">Show Report</button>
+
+<!-- Popup -->
+<div class="overlay" id="overlay"></div>
+<div class="popup" id="popup">
+    <h3>📊 Today's Productivity Report</h3>
+    <p><strong>✅ Done:</strong></p>
+    <ul id="done-list"></ul>
+    <p><strong>❌ Fail:</strong></p>
+    <ul id="fail-list"></ul>
+    <div class="assessment" id="assessment"></div>
+    <button onclick="closePopup()">Close</button>
+</div>
+
+<footer>Designed with ☀️ by You</footer>
+
+<script>
+    const days = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Friday"];
+    const tbody = document.getElementById("timetable-body");
+    const headerRow = document.getElementById("table-header");
+
+    // Generate dynamic times based on chosen gap
+    function generateTimes(gap) {
+        const times = [];
+        for (let i = 0; i < 24; i += gap) {
+            let start = String(i).padStart(2, '0') + ":00";
+            let end = String((i + gap) % 24).padStart(2, '0') + ":00";
+            times.push(`${start} - ${end}`);
+        }
+        return times;
+    }
+
+    // Generate timetable dynamically
+    function generateTable() {
+        const gap = parseInt(document.getElementById("timeGap").value);
+        const times = generateTimes(gap);
+
+        // Clear existing content
+        tbody.innerHTML = "";
+        headerRow.innerHTML = "<th>Time</th>" + days.map(day => `<th>${day}</th>`).join('');
+
+        // Build rows
+        times.forEach(time => {
+            const row = document.createElement("tr");
+            row.innerHTML = `<td>${time}</td>` + 
+                days.map(day => `
+                    <td>
+                        <textarea placeholder="What to study"></textarea>
+                        <br>
+                        <label><input type="radio" name="${day}-${time}" value="done"> Done</label>
+                        <label><input type="radio" name="${day}-${time}" value="fail"> Fail</label>
+                    </td>
+                `).join('');
+            tbody.appendChild(row);
+        });
+    }
+
+    // Initial table
+    generateTable();
+
+    function showReport() {
+        const doneList = document.getElementById("done-list");
+        const failList = document.getElementById("fail-list");
+        const assessment = document.getElementById("assessment");
+        doneList.innerHTML = "";
+        failList.innerHTML = "";
+        assessment.innerHTML = "";
+
+        let doneCount = 0;
+        let totalCount = 0;
+        const radios = document.querySelectorAll('input[type="radio"]:checked');
+        
+        radios.forEach(radio => {
+            const td = radio.closest('td');
+            const subject = td.querySelector('textarea').value || "(no subject)";
+            const time = td.parentElement.firstElementChild.textContent;
+            const day = td.cellIndex;
+            const dayName = days[day - 1];
+
+            totalCount++;
+            if (radio.value === "done") {
+                doneCount++;
+                doneList.innerHTML += `<li>${dayName} (${time}): ${subject}</li>`;
+            } else {
+                failList.innerHTML += `<li>${dayName} (${time}): ${subject}</li>`;
+            }
+        });
+
+        document.getElementById("report").innerText = `Tasks Completed Today: ${doneCount}`;
+
+        let percentage = (doneCount / totalCount) * 100;
+        if (isNaN(percentage)) percentage = 0;
+
+        if (percentage >= 80) {
+            assessment.innerHTML = "🌟 Excellent! You had a very productive day!";
+            assessment.style.color = "green";
+        } else if (percentage >= 50) {
+            assessment.innerHTML = "🙂 Fair! You were somewhat productive today.";
+            assessment.style.color = "#c2a600";
+        } else {
+            assessment.innerHTML = "😴 Not very productive. Try to focus more tomorrow!";
+            assessment.style.color = "red";
+        }
+
+        document.getElementById("overlay").style.display = "block";
+        document.getElementById("popup").style.display = "block";
+    }
+
+    function closePopup() {
+        document.getElementById("overlay").style.display = "none";
+        document.getElementById("popup").style.display = "none";
+    }
+</script>
+
+</body>
+</html>
